@@ -56,10 +56,14 @@ namespace Sinotech_2025.Plotting
                     .Cast<ViewSheet>().OrderBy(s => s.SheetNumber, StringComparer.OrdinalIgnoreCase).ToList();
                 if (sheets.Count == 0) { TaskDialog.Show("圖紙比對", "專案中沒有圖紙。"); return Result.Cancelled; }
                 var model = new List<(DataRow Row, FrameText Frame)>();
-                using var progress = new Forms.Form { Text = "圖紙比對中", Width = 640, Height = 130,
-                    StartPosition = Forms.FormStartPosition.CenterScreen, ControlBox = false };
+                using var progress = new Sinotech_2025.Common.SinotechForm { Text = "圖紙比對中", Width = 640, Height = 130,
+                    StartPosition = Forms.FormStartPosition.CenterScreen, DisableUserClose = true, MaximizeBox = false, MinimizeBox = false };
                 var label = new Forms.Label { Dock = Forms.DockStyle.Fill, Padding = new Forms.Padding(15) };
                 progress.Controls.Add(label);
+                Sinotech_2025.Common.FormAppearance.Apply(progress, null,
+                    "讀取圖紙與 PDF",
+                    "等待圖紙資料與 PDF 頁面讀取完成。",
+                    "需辨識的頁面可能花費較長時間。");
                 progress.Show(owner);
                 void Update(string text) { label.Text = text; label.Refresh(); progress.Refresh(); }
 
@@ -197,7 +201,7 @@ namespace Sinotech_2025.Plotting
         private static void ShowResults(Forms.IWin32Window owner, DataTable rows, DataTable pdfRows, DataTable indexRows, string indexRaw,
             string path, List<string> notices, Action compare)
         {
-            using var form = new Forms.Form { Text = "圖紙比對結果", Width = 1250, Height = 760,
+            using var form = new Sinotech_2025.Common.SinotechForm { Text = "圖紙比對結果", Width = 1250, Height = 760,
                 StartPosition = Forms.FormStartPosition.CenterScreen };
             var tabs = new Forms.TabControl { Dock = Forms.DockStyle.Fill };
             Forms.DataGridView Grid(DataTable table) => new Forms.DataGridView { Dock = Forms.DockStyle.Fill,
@@ -297,7 +301,11 @@ namespace Sinotech_2025.Plotting
                 catch (Exception ex) { Forms.MessageBox.Show(form, ex.Message, "CSV 匯出失敗"); }
             };
             top.Controls.Add(save);
-            form.Controls.Add(tabs); form.Controls.Add(top); form.ShowDialog(owner);
+            form.Controls.Add(tabs); form.Controls.Add(top); Sinotech_2025.Common.FormAppearance.Apply(form, recalculate,
+                "核對圖紙比對結果",
+                "查看各分頁，修正待確認項目後重新比對。",
+                "匯出 CSV 前請先套用人工確認結果。");
+                form.ShowDialog(owner);
         }
 
         private sealed class WindowOwner : Forms.IWin32Window

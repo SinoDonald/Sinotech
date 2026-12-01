@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
   <PropertyGroup>
@@ -200,6 +200,7 @@
     <Reference Include="UglyToad.PdfPig.Tokens, Version=0.1.15.0, Culture=neutral, PublicKeyToken=605d367334e74123, processorArchitecture=MSIL">
       <HintPath>..\packages\PdfPig.0.1.15\lib\net471\UglyToad.PdfPig.Tokens.dll</HintPath>
     </Reference>
+    <Reference Include="System.Xaml" />
     <Reference Include="WindowsBase" />
   </ItemGroup>
   <ItemGroup>
@@ -223,6 +224,9 @@
     <Compile Include="Common\ChooseMultiViewPlansForm.Designer.cs">
       <DependentUpon>ChooseMultiViewPlansForm.cs</DependentUpon>
     </Compile>
+    <Compile Include="Common\SinotechForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="Common\ProgressForm.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -245,12 +249,13 @@
     <Compile Include="FamilyProtect\ProtectLoadedFamilyCommand.cs" />
     <Compile Include="CreateModel\AutoColumn.cs" />
     <Compile Include="SpeedTool\AutoJoin.cs" />
-    <Compile Include="SpeedTool\AutoJoinForm.cs">
-      <SubType>Form</SubType>
+    <Compile Include="SpeedTool\AutoJoinOperation.cs" />
+    <Page Include="SpeedTool\AutoJoinWindow.xaml" />
+    <Compile Include="SpeedTool\AutoJoinWindow.xaml.cs">
+      <DependentUpon>AutoJoinWindow.xaml</DependentUpon>
     </Compile>
-    <Compile Include="SpeedTool\AutoJoinForm.Designer.cs">
-      <DependentUpon>AutoJoinForm.cs</DependentUpon>
-    </Compile>
+    <Compile Include="Common\FormGuide.cs" />
+    <Compile Include="Common\FormAppearance.cs" />
     <Compile Include="CreateModel\AutoPipe.cs" />
     <Compile Include="CreateModel\AutoPipeForm.cs">
       <SubType>Form</SubType>
@@ -404,9 +409,6 @@
     </EmbeddedResource>
     <EmbeddedResource Include="SEM\ViewSelectionForm.resx">
       <DependentUpon>ViewSelectionForm.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="SpeedTool\AutoJoinForm.resx">
-      <DependentUpon>AutoJoinForm.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="CreateModel\AutoPipeForm.resx">
       <DependentUpon>AutoPipeForm.cs</DependentUpon>
@@ -617,8 +619,12 @@
     <None Include="pic\原圖\圖紙比對(原圖).png" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="..\Sinotech_2025\Plotting\BatchNwcExport.cs"><Link>Plotting\BatchNwcExport.cs</Link></Compile>
-    <Compile Include="..\Sinotech_2025\Plotting\BatchNwcPolicy.cs"><Link>Plotting\BatchNwcPolicy.cs</Link></Compile>
+    <Compile Include="..\Sinotech_2025\Plotting\BatchNwcExport.cs">
+      <Link>Plotting\BatchNwcExport.cs</Link>
+    </Compile>
+    <Compile Include="..\Sinotech_2025\Plotting\BatchNwcPolicy.cs">
+      <Link>Plotting\BatchNwcPolicy.cs</Link>
+    </Compile>
     <None Include="pic\批次匯出.png" />
     <None Include="pic\原圖\批次匯出(原圖).png" />
   </ItemGroup>

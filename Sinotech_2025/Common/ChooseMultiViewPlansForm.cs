@@ -7,7 +7,7 @@ using System.Windows.Forms;
 
 namespace Sinotech_2025.Common
 {
-    public partial class ChooseMultiViewPlansForm : System.Windows.Forms.Form
+    public partial class ChooseMultiViewPlansForm : Sinotech_2025.Common.SinotechForm
     {
         public enum FormMode
         {
@@ -108,7 +108,7 @@ namespace Sinotech_2025.Common
             this.modePanel.Controls.Add(this.autoRbtn);
             this.modePanel.Controls.Add(this.manualRbtn);
 
-            this.Controls.Add(this.modePanel);
+            formBody.Controls.Add(this.modePanel);
 
             this.modePanel.Visible = true;
         }

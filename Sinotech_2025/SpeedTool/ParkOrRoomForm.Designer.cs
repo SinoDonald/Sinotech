@@ -26,6 +26,9 @@
         /// Required method for Designer support - do not modify
         /// the contents of this method with the code editor.
         /// </summary>
+        private System.Windows.Forms.Panel formBody;
+        private Sinotech_2025.Common.FormGuide formGuide;
+
         private void InitializeComponent()
         {
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(ParkOrRoomForm));
@@ -201,20 +204,39 @@
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.SystemColors.Control;
             this.BackgroundImageLayout = System.Windows.Forms.ImageLayout.None;
-            this.ClientSize = new System.Drawing.Size(256, 220);
-            this.Controls.Add(this.parkOrRoomCB);
-            this.Controls.Add(this.replaceNumber);
-            this.Controls.Add(this.replaceFourRB);
-            this.Controls.Add(this.noFourRB);
-            this.Controls.Add(this.cancelBtn);
-            this.Controls.Add(this.sureBtn);
-            this.Controls.Add(this.behindName);
-            this.Controls.Add(this.beforeName);
-            this.Controls.Add(this.label4);
-            this.Controls.Add(this.startNumber);
-            this.Controls.Add(this.label3);
-            this.Controls.Add(this.label2);
-            this.Controls.Add(this.label1);
+            this.formBody = new System.Windows.Forms.Panel();
+            this.formGuide = new Sinotech_2025.Common.FormGuide();
+            this.formBody.SuspendLayout();
+            this.formBody.Size = new System.Drawing.Size(256, 220);
+            this.formBody.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.formBody.BackColor = System.Drawing.Color.FromArgb(246, 249, 250);
+            this.formGuide.Dock = System.Windows.Forms.DockStyle.Top;
+            this.formGuide.Height = 132;
+            this.formGuide.GuideTitle = "沿線設定編號";
+            this.formGuide.Steps = "操作步驟\r\n選擇房間或停車格，再設定起號、前後綴與尾數規則。";
+            this.formGuide.Reminder = "作業提醒\r\n請核對雲形線穿越順序及數字 4 的處理方式。";
+            this.sureBtn.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.sureBtn.UseVisualStyleBackColor = false;
+            this.sureBtn.BackColor = System.Drawing.Color.FromArgb(171, 49, 67);
+            this.sureBtn.ForeColor = System.Drawing.Color.White;
+            this.ClientSize = new System.Drawing.Size(540, 372);
+            this.formBody.Controls.Add(this.parkOrRoomCB);
+            this.formBody.Controls.Add(this.replaceNumber);
+            this.formBody.Controls.Add(this.replaceFourRB);
+            this.formBody.Controls.Add(this.noFourRB);
+            this.formBody.Controls.Add(this.cancelBtn);
+            this.formBody.Controls.Add(this.sureBtn);
+            this.formBody.Controls.Add(this.behindName);
+            this.formBody.Controls.Add(this.beforeName);
+            this.formBody.Controls.Add(this.label4);
+            this.formBody.Controls.Add(this.startNumber);
+            this.formBody.Controls.Add(this.label3);
+            this.formBody.Controls.Add(this.label2);
+            this.formBody.Controls.Add(this.label1);
+            this.Controls.Add(this.formBody);
+            this.Controls.Add(this.formGuide);
+            this.formBody.ResumeLayout(false);
+            this.formBody.PerformLayout();
             this.DoubleBuffered = true;
             this.Font = new System.Drawing.Font("微軟正黑體", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(136)));
             this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));

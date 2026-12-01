@@ -8,7 +8,7 @@ using TaskDialog = Autodesk.Revit.UI.TaskDialog;
 
 namespace Sinotech_2025.Common
 {
-    public partial class AutoNumberForm : System.Windows.Forms.Form
+    public partial class AutoNumberForm : Sinotech_2025.Common.SinotechForm
     {
         public bool trueOrFalse = false;
         public string viewFamilyTypeName = string.Empty; // 選取ViewFamilyType的名稱

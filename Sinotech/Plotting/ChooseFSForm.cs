@@ -1,4 +1,4 @@
-﻿using Autodesk.Revit.DB;
+using Autodesk.Revit.DB;
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -8,7 +8,7 @@ using System.Windows.Forms;
 
 namespace Sinotech.Plotting
 {
-    public partial class ChooseFSForm : System.Windows.Forms.Form
+    public partial class ChooseFSForm : Sinotech.Common.SinotechForm
     {
         List<FamilySymbol> familySymbolList = new List<FamilySymbol>();
         public FamilySymbol familySymbol = null;

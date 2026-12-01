@@ -1,4 +1,4 @@
-﻿using Autodesk.Revit.DB;
+using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
 using System;
 using System.Collections.Generic;
@@ -8,7 +8,7 @@ using System.Windows.Forms;
 
 namespace Sinotech.UpdateView
 {
-    public partial class EditViewSheetNumberForm : System.Windows.Forms.Form
+    public partial class EditViewSheetNumberForm : Sinotech.Common.SinotechForm
     {
         Document revitDoc = null;
 

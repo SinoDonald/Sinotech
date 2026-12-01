@@ -2,7 +2,7 @@ using System;
 
 namespace Sinotech_2025.Common
 {
-    public class ProgressForm : System.Windows.Forms.Form
+    public class ProgressForm : Sinotech_2025.Common.SinotechForm
     {
         private System.Windows.Forms.Label _labelTitle;
         private System.Windows.Forms.Label _labelCurrent;
@@ -16,6 +16,10 @@ namespace Sinotech_2025.Common
         {
             _total = Math.Max(1, totalCount);
             InitializeComponents(title);
+            Sinotech_2025.Common.FormAppearance.Apply(this, null,
+                "視圖處理進度",
+                "查看目前視圖與已完成數量，等待作業結束。",
+                "完成後請核對各視圖的處理結果。");
         }
 
         private void InitializeComponents(string title)
@@ -27,7 +31,7 @@ namespace Sinotech_2025.Common
             this.MaximizeBox = false;
             this.MinimizeBox = false;
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-            this.ControlBox = false;
+            DisableUserClose = true;
 
             _labelTitle = new System.Windows.Forms.Label
             {

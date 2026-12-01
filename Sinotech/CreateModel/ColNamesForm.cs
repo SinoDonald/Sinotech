@@ -1,9 +1,9 @@
-﻿using System;
+using System;
 using System.Windows.Forms;
 
 namespace Sinotech.CreateModel
 {
-    public partial class ColNamesForm : Form
+    public partial class ColNamesForm : Sinotech.Common.SinotechForm
     {
         public ColNamesForm()
         {

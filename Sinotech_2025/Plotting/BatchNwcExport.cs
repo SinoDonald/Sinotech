@@ -1,4 +1,4 @@
-using Autodesk.Revit.Attributes;
+﻿using Autodesk.Revit.Attributes;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
 using System;
@@ -549,8 +549,21 @@ namespace Sinotech.BatchExport
                     Text = "成功 " + items.Count(i => i.Status == StatusSuccess) + "；成功（有警告） " + items.Count(i => i.Status == StatusWarning)
                     + "；失敗 " + items.Count(i => i.Status == "失敗")
                     + "；略過 " + items.Count(i => i.Status == "略過") + "\n" + logMessage });
+                ApplyFormAppearance(form, close,
+                    "檢視批次匯出結果",
+                    "查看各檔案狀態，展開明細核對輸出結果。",
+                    "請檢查警示與失敗項目後再結束作業。");
                 return form.ShowDialog(owner);
             }
+        }
+
+        private static void ApplyFormAppearance(Forms.Form form, Forms.Button primary, string title, string steps, string reminder)
+        {
+#if NET8_0_OR_GREATER
+            Sinotech_2025.Common.FormAppearance.Apply(form, primary, title, steps, reminder);
+#else
+            Sinotech.Common.FormAppearance.Apply(form, primary, title, steps, reminder);
+#endif
         }
 
         private static string Csv(string value)
@@ -733,6 +746,10 @@ namespace Sinotech.BatchExport
                 var cancel = new Forms.Button { Text = "取消後續檔案", Dock = Forms.DockStyle.Bottom, Height = 32 };
                 cancel.Click += (s, e) => { CancelRequested = true; cancel.Enabled = false; label.Text = "正在完成目前檔案並關閉模型…"; };
                 Controls.Add(cancel); Controls.Add(bar); Controls.Add(label);
+            ApplyFormAppearance(this, null,
+                    "批次匯出進度",
+                    "查看目前檔案，等待作業完成或取消後續檔案。",
+                    "取消後續檔案時，請等待目前檔案處理完畢。");
             }
             internal bool Next(int index, string path)
             {
@@ -852,6 +869,10 @@ namespace Sinotech.BatchExport
                 buttons.Controls.Add(next); buttons.Controls.Add(cancel);
                 layout.Controls.Add(buttons, 0, 8); layout.SetColumnSpan(buttons, 3);
                 Controls.Add(layout); AcceptButton = next; CancelButton = cancel;
+            ApplyFormAppearance(this, next,
+                    "設定批次匯出",
+                    "指定 RVT 資料夾、優先視圖及格式，再按「讀取視圖」。",
+                    "勾選覆寫前請核對輸出位置。IFC 只含主檔。");
             }
 
             private void RememberFolder()
@@ -931,6 +952,10 @@ namespace Sinotech.BatchExport
                 Controls.Add(new Forms.Label { Dock = Forms.DockStyle.Top, Height = 55, Padding = new Forms.Padding(8),
                     Text = "只列出各 RVT 主檔的非樣板、非透視 3D 視圖。黃色列需選擇視圖；灰色列已略過。\n可取消勾選個別檔案。按「開始匯出」後，依本次選擇處理全部檔案，不再逐檔詢問視圖。" });
                 AcceptButton = start; CancelButton = cancel;
+            ApplyFormAppearance(this, start,
+                    "確認各檔 3D 視圖",
+                    "逐列選擇要匯出的視圖，再按「開始匯出」。",
+                    "無法配對的檔案請手動指定視圖或取消勾選。");
             }
         }
     }

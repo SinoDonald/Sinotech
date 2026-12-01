@@ -1,82 +1,23 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
-
 using Autodesk.Revit.DB;
-using Autodesk.Revit.UI;
 
-using System.Windows.Forms;
-
-namespace Sinotech.SpeedTool
+namespace Sinotech_2025.SpeedTool
 {
-    public partial class AutoJoinForm : System.Windows.Forms.Form
+    internal sealed class AutoJoinOperation
     {
-        private UIDocument uidoc;
-        private Document doc;
-        private Autodesk.Revit.DB.View activeView;
-        List<string> checkedNodesList = new List<string>(); // 儲存選取的節點
+        private readonly Document doc;
 
-        public AutoJoinForm(UIDocument autoJoinUidoc, Document autoJoinDoc, Autodesk.Revit.DB.View autoJoinActiveView)
+        internal AutoJoinOperation(Document document) => doc = document;
+
+        internal void Execute(string host, List<string> targets, bool unjoin)
         {
-            uidoc = autoJoinUidoc;
-            doc = autoJoinDoc;
-            activeView = autoJoinActiveView;
-
-            InitializeComponent();
-            treeView1.ExpandAll(); // 節點全部展開
-
-            // 畫面置中
-            CenterToScreen();
+            var collector = new FilteredElementCollector(doc, doc.ActiveView.Id);
+            var elements = FilterCondition(collector, host);
+            if (elements.Count > 0)
+                AutoJoinOrUnjoin(elements, targets, unjoin ? "取消接合" : "自動接合");
         }
-        // 確定
-        private void SureBtn_Click(object sender, EventArgs e)
-        {
-            // host, 主體接合元件
-            FilteredElementCollector host1Coll = new FilteredElementCollector(doc, activeView.Id);
-            string radioChecked = string.Empty; // host選擇的品類
-            foreach (RadioButton radioBtn in this.groupBox1.Controls)
-            {
-                if(radioBtn != null && radioBtn.Checked == true) // 是RadioButton, 且勾選
-                {
-                    radioChecked = radioBtn.Text;
-                    break;
-                }
-            }
-            ICollection<Element> hostElems = FilterCondition(host1Coll, radioChecked); // 收集所有主體接合元件的Element
-            // 找到TreeView中有勾選的節點名稱
-            List<string> tNsChecked = new List<string>();
-            foreach (TreeNode all in treeView1.Nodes) // 全選
-            {
-                foreach(TreeNode node in all.Nodes) // 柱樑牆板
-                {
-                    if (node.Checked == true)
-                    {
-                        tNsChecked.Add(node.Text);
-                    }
-                }
-            }
-            // 選擇自動接合或取消接合
-            if (hostElems != null && hostElems.Count != 0)
-            {
-                string joinOrUnjoin = string.Empty;
-                if (joinCancel.Checked == true)
-                {
-                    joinOrUnjoin = "取消接合";
-                    AutoJoinOrUnjoin(hostElems, tNsChecked, joinOrUnjoin);
-                }
-                else
-                {
-                    joinOrUnjoin = "自動接合";
-                    AutoJoinOrUnjoin(hostElems, tNsChecked, joinOrUnjoin);
-                }
-            }
 
-            Close();
-        }
-        // 取消
-        private void CancelBtn_Click(object sender, EventArgs e)
-        {
-            Close();
-        }
         // 過濾條件
         private ICollection<Element> FilterCondition(FilteredElementCollector hostColl, string chooseCategory)
         {
@@ -219,72 +160,6 @@ namespace Sinotech.SpeedTool
             catch (Exception)
             {
 
-            }
-        }
-        // 取得外部參考Solid交錯的管道
-        private void GetIntersectingLinkedElementIds(Solid insSolid, Solid symSolid, IList<RevitLinkInstance> links)
-        {
-            foreach (RevitLinkInstance i in links)
-            {
-                // GetTransform or GetTotalTransform or what?
-                Transform transform = i.GetTransform();
-                if (!transform.AlmostEqual(Transform.Identity))
-                {
-                    insSolid = SolidUtils.CreateTransformed(insSolid, transform.Inverse);
-                }
-                ElementIntersectsSolidFilter intersectSolidFilter = new ElementIntersectsSolidFilter(insSolid);
-                FilteredElementCollector pipeColl = new FilteredElementCollector(i.GetLinkDocument());
-                IList<Element> elems = pipeColl.WherePasses(intersectSolidFilter).WhereElementIsNotElementType().ToElements();
-                foreach (Element elem in elems)
-                {
-                    if (elem is FamilyInstance)
-                    {
-                        FamilyInstance familyIns = elem as FamilyInstance;
-                    }
-                }
-            }
-        }
-
-        // 父層級勾選, 子層級全選
-        private void TreeView1_AfterCheck(object sender, TreeViewEventArgs e)
-        {
-            // 檢查狀態變更時, 才會執行
-            if (e.Action != TreeViewAction.Unknown)
-            {
-                if (e.Node.Nodes.Count > 0)
-                {
-                    // 傳入檢查狀態已變更的TreeNode當前Checked值
-                    this.CheckAllChildNodes(e.Node, e.Node.Checked);
-                }
-            }
-            // 儲存選取Element的名稱與ID
-            if (e.Node.Checked)
-            {
-                if (e.Node.Level.Equals(1))
-                {
-                    // 儲存上層與被選取的節點名稱
-                    checkedNodesList.Add(e.Node.Parent.Text + ":" + e.Node.Text);
-                }
-            }
-            else
-            {
-                if (e.Node.Level.Equals(1))
-                {
-                    checkedNodesList.Remove(e.Node.Parent.Text + ":" + e.Node.Text);
-                    e.Node.Parent.Checked = false;
-                }
-            }
-        }
-        private void CheckAllChildNodes(TreeNode treeNode, bool nodeChecked)
-        {
-            foreach (TreeNode node in treeNode.Nodes)
-            {
-                node.Checked = nodeChecked;
-                if (node.Nodes.Count > 0)
-                {
-                    // 如果當前節點有子節點, 則遞迴使用CheckAllChildNodes
-                    this.CheckAllChildNodes(node, nodeChecked);
-                }
             }
         }
         // 關閉警示視窗

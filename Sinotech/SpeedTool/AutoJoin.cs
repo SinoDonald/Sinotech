@@ -15,13 +15,11 @@ namespace Sinotech.SpeedTool
         {
             UIApplication uiapp = commandData.Application;
             UIDocument uidoc = uiapp.ActiveUIDocument;
-            Autodesk.Revit.ApplicationServices.Application app = uiapp.Application;
             Document doc = uidoc.Document;
-            View view = doc.ActiveView;
-
-            // 呼叫視窗, 選取要執行接合的Category
-            AutoJoinForm autoJoinForm = new AutoJoinForm(uidoc, doc, view);
-            autoJoinForm.ShowDialog();
+            var window = new AutoJoinWindow(doc.ActiveView.Name);
+            new System.Windows.Interop.WindowInteropHelper(window).Owner = uiapp.MainWindowHandle;
+            if (window.ShowDialog() == true)
+                new AutoJoinOperation(doc).Execute(window.HostCategory, window.TargetCategories, window.Unjoin);
             return Result.Succeeded;
         }
     }

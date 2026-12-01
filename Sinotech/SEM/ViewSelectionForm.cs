@@ -6,7 +6,7 @@ using View = Autodesk.Revit.DB.View;
 
 namespace Sinotech.SEM
 {
-    public partial class ViewSelectionForm : Form
+    public partial class ViewSelectionForm : Sinotech.Common.SinotechForm
     {
         private TreeView treeView1;
         private Button btnOk;

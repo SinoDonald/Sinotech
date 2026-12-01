@@ -26,6 +26,9 @@
         /// Required method for Designer support - do not modify
         /// the contents of this method with the code editor.
         /// </summary>
+        private System.Windows.Forms.Panel formBody;
+        private Sinotech_2025.Common.FormGuide formGuide;
+
         private void InitializeComponent()
         {
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(PipeEditForm));
@@ -88,12 +91,31 @@
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 17F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(577, 142);
-            this.Controls.Add(this.sureBtn);
-            this.Controls.Add(this.cancelBtn);
-            this.Controls.Add(this.newColorTB);
-            this.Controls.Add(this.newNameTB);
-            this.Controls.Add(this.comboBox1);
+            this.formBody = new System.Windows.Forms.Panel();
+            this.formGuide = new Sinotech_2025.Common.FormGuide();
+            this.formBody.SuspendLayout();
+            this.formBody.Size = new System.Drawing.Size(577, 142);
+            this.formBody.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.formBody.BackColor = System.Drawing.Color.FromArgb(246, 249, 250);
+            this.formGuide.Dock = System.Windows.Forms.DockStyle.Top;
+            this.formGuide.Height = 132;
+            this.formGuide.GuideTitle = "設定管線代碼與色彩";
+            this.formGuide.Steps = "操作步驟\r\n選擇要調整的項目，核對代碼與 RGB 色值後確認。";
+            this.formGuide.Reminder = "作業提醒\r\nRGB 依紅、綠、藍排列，各色值介於 0 至 255。";
+            this.sureBtn.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.sureBtn.UseVisualStyleBackColor = false;
+            this.sureBtn.BackColor = System.Drawing.Color.FromArgb(171, 49, 67);
+            this.sureBtn.ForeColor = System.Drawing.Color.White;
+            this.ClientSize = new System.Drawing.Size(577, 372);
+            this.formBody.Controls.Add(this.sureBtn);
+            this.formBody.Controls.Add(this.cancelBtn);
+            this.formBody.Controls.Add(this.newColorTB);
+            this.formBody.Controls.Add(this.newNameTB);
+            this.formBody.Controls.Add(this.comboBox1);
+            this.Controls.Add(this.formBody);
+            this.Controls.Add(this.formGuide);
+            this.formBody.ResumeLayout(false);
+            this.formBody.PerformLayout();
             this.Font = new System.Drawing.Font("微軟正黑體", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(136)));
             this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
             this.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);

@@ -1,4 +1,4 @@
-﻿using Autodesk.Revit.DB;
+using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
 using System;
 using System.Collections.Generic;
@@ -10,7 +10,7 @@ using TaskDialog = Autodesk.Revit.UI.TaskDialog;
 
 namespace Sinotech_2025.Plotting
 {
-    public partial class MoveViewForm : System.Windows.Forms.Form
+    public partial class MoveViewForm : Sinotech_2025.Common.SinotechForm
     {
         double oldWidth;
         double oldHeight;

@@ -1,10 +1,10 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Windows.Forms;
 
 namespace Sinotech.CSD
 {
-    public partial class LinkSelectionForm : Form
+    public partial class LinkSelectionForm : Sinotech.Common.SinotechForm
     {
         // 變數名稱改為 SelectedProjects，型別改為 ProjectItem
         public List<ProjectItem> SelectedProjects { get; private set; }

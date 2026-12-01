@@ -103,6 +103,7 @@ namespace Sinotech_2025.SEM
 
         private static List<Level> docLevels = new List<Level>();
         double elevationOffset = 0.0;
+        private Dictionary<Document, PrjNameAndCode> settingsByDocument = new Dictionary<Document, PrjNameAndCode>();
         int prjCode = 0;
         public static double unit_conversion = 304.8;
         public static double meter_conversion = 0.3048;
@@ -160,10 +161,10 @@ namespace Sinotech_2025.SEM
                         rvtLinkInsList.Add(revitLinkInss.Where(x => x.Name.Split(':')[0].Equals(rvtLinkName)).FirstOrDefault());
                     }
 
-                    ProfessionalCodeForm professionalCodeForm = new ProfessionalCodeForm(rvtLinkInsList, prjCount);
+                    using var professionalCodeForm = new ProfessionalCodeForm(doc, rvtLinkInsList);
                     professionalCodeForm.ShowDialog();
 
-                    if (professionalCodeForm.trueOrFalse == true)
+                    if (professionalCodeForm.DialogResult == System.Windows.Forms.DialogResult.OK)
                     {
                         elevationOffset = professionalCodeForm.elevationOffset / unit_conversion;
                         List<RevitLinkInstance> chooseRevitLinks = rvtLinkInsList.Where(x => professionalCodeForm.prjNameAndCodes.Where(y => y.projectName.Equals(x.Name.Trim().Split(':')[0])).Count() > 0).ToList();
@@ -178,7 +179,7 @@ namespace Sinotech_2025.SEM
                             }
                         }
 
-                        List<ProfessionalCode> combinePCodes = professionalCodeForm.combinePCodes;
+                        settingsByDocument = professionalCodeForm.prjNameAndCodes.ToDictionary(x => x.document);
                         prjCode = professionalCodeForm.prjCode;
 
                         DateTime timeStart = DateTime.Now;
@@ -453,7 +454,7 @@ namespace Sinotech_2025.SEM
                         using (Transaction trans = new Transaction(doc, "計算底部高程"))
                         {
                             trans.Start();
-                            EditBottomElevation(doc, combinePCodes);
+                            EditBottomElevation(doc);
                             doc.Regenerate();
                             uidoc.RefreshActiveView();
                             trans.Commit();
@@ -816,7 +817,7 @@ namespace Sinotech_2025.SEM
             string docTitle = wallOrBeam.Document.Title;
             try
             {
-                PrjNameAndCode prjNameAndCode = prjNameAndCodes.Where(x => x.projectName.Contains(docTitle)).FirstOrDefault();
+                PrjNameAndCode prjNameAndCode = prjNameAndCodes.Where(x => x.document == wallOrBeam.Document).FirstOrDefault();
                 if (prjNameAndCode != null)
                 {
                     openingInfo.docName = prjNameAndCode.professionalCode;
@@ -865,7 +866,7 @@ namespace Sinotech_2025.SEM
                     docTitle = interferenceElem.Document.Title;
                     try
                     {
-                        PrjNameAndCode prjNameAndCode = prjNameAndCodes.Where(x => x.projectName.Contains(docTitle)).FirstOrDefault();
+                        PrjNameAndCode prjNameAndCode = prjNameAndCodes.Where(x => x.document == interferenceElem.Document).FirstOrDefault();
                         if (prjNameAndCode != null)
                         {
                             crushElemInfo.docName = prjNameAndCode.professionalCode;
@@ -917,15 +918,15 @@ namespace Sinotech_2025.SEM
                                 {
                                     bool isInsulation = false;
                                     double size = 0.0;
+                                crushElemInfo.insulationThickness = GetPipeInsulation(interferenceElem);
+                                isInsulation = crushElemInfo.insulationThickness > 0;
                                     diameterPara = interferenceElem.get_Parameter(BuiltInParameter.RBS_PIPING_SYSTEM_TYPE_PARAM);
                                     if (diameterPara != null)
                                     {
                                         crushElemInfo.pipeType = diameterPara.AsValueString();
                                         double outerDiameter = interferenceElem.get_Parameter(BuiltInParameter.RBS_PIPE_SIZE_MAXIMUM).AsDouble();
                                         crushElemInfo.size = outerDiameter;
-                                        double insulationThickness = interferenceElem.get_Parameter(BuiltInParameter.RBS_REFERENCE_INSULATION_THICKNESS).AsDouble();
-                                        crushElemInfo.insulationThickness = insulationThickness;
-                                        if (insulationThickness > 0) isInsulation = true;
+
                                         outerDiameter = outerDiameter * unit_conversion;
                                         size = outerDiameter;
                                         outerDiameter = SinoOpenSize(isInsulation, outerDiameter);
@@ -1011,15 +1012,15 @@ namespace Sinotech_2025.SEM
                         if (interferenceElem is Pipe)
                         {
                             crushElemInfo.type = "Pipe";
+                                crushElemInfo.insulationThickness = GetPipeInsulation(interferenceElem);
+                                isInsulation = crushElemInfo.insulationThickness > 0;
                             Parameter diameterPara = interferenceElem.get_Parameter(BuiltInParameter.RBS_PIPING_SYSTEM_TYPE_PARAM);
                             if (diameterPara != null)
                             {
                                 crushElemInfo.pipeType = diameterPara.AsValueString();
                                 double outerDiameter = interferenceElem.get_Parameter(BuiltInParameter.RBS_PIPE_DIAMETER_PARAM).AsDouble();
                                 crushElemInfo.size = outerDiameter;
-                                double insulationThickness = interferenceElem.get_Parameter(BuiltInParameter.RBS_REFERENCE_INSULATION_THICKNESS).AsDouble();
-                                crushElemInfo.insulationThickness = insulationThickness;
-                                if (insulationThickness > 0) isInsulation = true;
+
                                 outerDiameter = outerDiameter * unit_conversion;
                                 size = outerDiameter;
                                 outerDiameter = SinoOpenSize(isInsulation, outerDiameter);
@@ -1339,6 +1340,13 @@ namespace Sinotech_2025.SEM
             return radius;
         }
 
+        private double GetPipeInsulation(Element pipe)
+        {
+            if (settingsByDocument.TryGetValue(pipe.Document, out var setting) && setting.thicknessMm.HasValue)
+                return setting.thicknessMm.Value / unit_conversion;
+            return pipe.get_Parameter(BuiltInParameter.RBS_REFERENCE_INSULATION_THICKNESS)?.AsDouble() ?? 0;
+        }
+
         private static double SinoOpenSize(bool isInsulation, double radius)
         {
             if (isInsulation)
@@ -1499,6 +1507,8 @@ namespace Sinotech_2025.SEM
                                     ElementTransformUtils.MoveElement(doc, pipeOpen.Id, correction);
                             }
 
+                            if (settingsByDocument.TryGetValue(crushElemInfo.pipeOrDuct.Document, out var sourceSetting))
+                                pipeOpen.LookupParameter("專業代碼")?.Set(sourceSetting.outputCode);
                             editPara = pipeOpen.get_Parameter(BuiltInParameter.ALL_MODEL_INSTANCE_COMMENTS);
                             if (editPara != null && !editPara.IsReadOnly)
                             {
@@ -1530,7 +1540,7 @@ namespace Sinotech_2025.SEM
             }
         }
 
-        private void EditBottomElevation(Document doc, List<ProfessionalCode> combinePCodes)
+        private void EditBottomElevation(Document doc)
         {
             IList<ElementFilter> pipeDuctFilters = new List<ElementFilter>();
             ElementCategoryFilter pipeFilter = new ElementCategoryFilter(BuiltInCategory.OST_PipeAccessory);
@@ -1579,21 +1589,6 @@ namespace Sinotech_2025.SEM
                         //para = opening.get_Parameter(BuiltInParameter.INSTANCE_ELEVATION_PARAM); para?.Set(1 / unit_conversion); // 「距離樓層的高程」, 待確認是否要調高讓平面圖可見
                     }
 
-                    para = opening.LookupParameter("專業代碼");
-                    string comment = opening.get_Parameter(BuiltInParameter.ALL_MODEL_INSTANCE_COMMENTS)?.AsString();
-                    if (!string.IsNullOrEmpty(comment))
-                    {
-                        try
-                        {
-                            string pipeCode = comment.Split('_')[0];
-                            ProfessionalCode combinePCode = combinePCodes.Where(x => x.comments.Any(y => pipeCode.Contains(y))).FirstOrDefault();
-                            if (combinePCode != null)
-                            {
-                                para?.Set(combinePCode.professionalCode);
-                            }
-                        }
-                        catch (Exception ex) { string error = ex.Message; }
-                    }
                 }
                 catch (Exception ex) { string error = ex.Message; }
             }

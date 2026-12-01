@@ -9,7 +9,7 @@ using Autodesk.Revit.DB;
 
 namespace Sinotech.SEM
 {
-    public partial class AutoNumberSettingForm : System.Windows.Forms.Form
+    public partial class AutoNumberSettingForm : Sinotech.Common.SinotechForm
     {
         public List<LinkConfigItem> ConfigItems { get; private set; } = new List<LinkConfigItem>();
         public NumberingExecutionSettings ResultSettings { get; private set; }

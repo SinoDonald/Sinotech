@@ -1,9 +1,9 @@
-﻿using System;
+using System;
 using System.Windows.Forms;
 
 namespace Sinotech_2025.SpeedTool
 {
-    public partial class ParkOrRoomForm : Form
+    public partial class ParkOrRoomForm : Sinotech_2025.Common.SinotechForm
     {
         public string parkOrRoom = string.Empty;
         public string before = string.Empty;

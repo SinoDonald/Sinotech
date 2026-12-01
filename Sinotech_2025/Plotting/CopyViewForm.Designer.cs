@@ -26,6 +26,9 @@
         /// Required method for Designer support - do not modify
         /// the contents of this method with the code editor.
         /// </summary>
+        private System.Windows.Forms.Panel formBody;
+        private Sinotech_2025.Common.FormGuide formGuide;
+
         private void InitializeComponent()
         {
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(CopyViewForm));
@@ -112,17 +115,36 @@
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 17F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(343, 468);
-            this.Controls.Add(this.comboBox1);
-            this.Controls.Add(this.cancel);
-            this.Controls.Add(this.sure);
-            this.Controls.Add(this.textBox1);
-            this.Controls.Add(this.label1);
-            this.Controls.Add(this.treeView1);
+            this.formBody = new System.Windows.Forms.Panel();
+            this.formGuide = new Sinotech_2025.Common.FormGuide();
+            this.formBody.SuspendLayout();
+            this.formBody.Size = new System.Drawing.Size(343, 468);
+            this.formBody.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.formBody.BackColor = System.Drawing.Color.FromArgb(246, 249, 250);
+            this.formGuide.Dock = System.Windows.Forms.DockStyle.Top;
+            this.formGuide.Height = 132;
+            this.formGuide.GuideTitle = "設定視圖複製";
+            this.formGuide.Steps = "操作步驟\r\n勾選視圖，設定複製方式與數量後按「確定」。";
+            this.formGuide.Reminder = "作業提醒\r\n複製數量會套用到每個勾選的視圖。";
+            this.sure.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.sure.UseVisualStyleBackColor = false;
+            this.sure.BackColor = System.Drawing.Color.FromArgb(171, 49, 67);
+            this.sure.ForeColor = System.Drawing.Color.White;
+            this.ClientSize = new System.Drawing.Size(540, 600);
+            this.formBody.Controls.Add(this.comboBox1);
+            this.formBody.Controls.Add(this.cancel);
+            this.formBody.Controls.Add(this.sure);
+            this.formBody.Controls.Add(this.textBox1);
+            this.formBody.Controls.Add(this.label1);
+            this.formBody.Controls.Add(this.treeView1);
+            this.Controls.Add(this.formBody);
+            this.Controls.Add(this.formGuide);
+            this.formBody.ResumeLayout(false);
+            this.formBody.PerformLayout();
             this.Font = new System.Drawing.Font("微軟正黑體", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(136)));
             this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
             this.Margin = new System.Windows.Forms.Padding(4);
-            this.MinimumSize = new System.Drawing.Size(359, 507);
+            this.MinimumSize = new System.Drawing.Size(556, 639);
             this.Name = "CopyViewForm";
             this.Text = "複製視圖";
             this.ResumeLayout(false);

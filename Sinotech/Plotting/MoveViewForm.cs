@@ -1,4 +1,4 @@
-﻿using Autodesk.Revit.DB;
+using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
 using System;
 using System.Collections.Generic;
@@ -9,7 +9,7 @@ using static Sinotech.Plotting.ChooseView;
 
 namespace Sinotech.Plotting
 {
-    public partial class MoveViewForm : System.Windows.Forms.Form
+    public partial class MoveViewForm : Sinotech.Common.SinotechForm
     {
         double oldWidth;
         double oldHeight;

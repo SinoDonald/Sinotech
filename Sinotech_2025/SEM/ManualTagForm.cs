@@ -10,7 +10,7 @@ using System.Windows.Forms;
 
 namespace Sinotech_2025.SEM
 {
-    public partial class ManualTagForm : Form
+    public partial class ManualTagForm : Sinotech_2025.Common.SinotechForm
     {
         public bool trueOrFalse = false;
         public int number = 1;

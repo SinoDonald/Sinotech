@@ -26,6 +26,9 @@ namespace Sinotech_2025.Common
         /// Required method for Designer support - do not modify
         /// the contents of this method with the code editor.
         /// </summary>
+        private System.Windows.Forms.Panel formBody;
+        private Sinotech_2025.Common.FormGuide formGuide;
+
         private void InitializeComponent()
         {
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(ChooseMultiViewPlansForm));
@@ -176,22 +179,41 @@ namespace Sinotech_2025.Common
             // 
             AutoScaleDimensions = new System.Drawing.SizeF(8F, 17F);
             AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            ClientSize = new System.Drawing.Size(394, 396);
-            Controls.Add(label3);
-            Controls.Add(textBox2);
-            Controls.Add(label4);
-            Controls.Add(label2);
-            Controls.Add(textBox1);
-            Controls.Add(label1);
-            Controls.Add(viewplansLV);
-            Controls.Add(allCancelRbtn);
-            Controls.Add(cancelBtn);
-            Controls.Add(allRbtn);
-            Controls.Add(sureBtn);
+            this.formBody = new System.Windows.Forms.Panel();
+            this.formGuide = new Sinotech_2025.Common.FormGuide();
+            this.formBody.SuspendLayout();
+            this.formBody.Size = new System.Drawing.Size(394, 396);
+            this.formBody.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.formBody.BackColor = System.Drawing.Color.FromArgb(246, 249, 250);
+            this.formGuide.Dock = System.Windows.Forms.DockStyle.Top;
+            this.formGuide.Height = 132;
+            this.formGuide.GuideTitle = "選擇作業視圖";
+            this.formGuide.Steps = "操作步驟\r\n勾選本次要處理的視圖，再核對下方選項。";
+            this.formGuide.Reminder = "作業提醒\r\n全選會擴大處理範圍，請先核對視圖名稱。";
+            this.sureBtn.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.sureBtn.UseVisualStyleBackColor = false;
+            this.sureBtn.BackColor = System.Drawing.Color.FromArgb(171, 49, 67);
+            this.sureBtn.ForeColor = System.Drawing.Color.White;
+            this.ClientSize = new System.Drawing.Size(540, 528);
+            this.formBody.Controls.Add(label3);
+            this.formBody.Controls.Add(textBox2);
+            this.formBody.Controls.Add(label4);
+            this.formBody.Controls.Add(label2);
+            this.formBody.Controls.Add(textBox1);
+            this.formBody.Controls.Add(label1);
+            this.formBody.Controls.Add(viewplansLV);
+            this.formBody.Controls.Add(allCancelRbtn);
+            this.formBody.Controls.Add(cancelBtn);
+            this.formBody.Controls.Add(allRbtn);
+            this.formBody.Controls.Add(sureBtn);
+            this.Controls.Add(this.formBody);
+            this.Controls.Add(this.formGuide);
+            this.formBody.ResumeLayout(false);
+            this.formBody.PerformLayout();
             Font = new System.Drawing.Font("微軟正黑體", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, 136);
             Icon = (System.Drawing.Icon)resources.GetObject("$this.Icon");
             Margin = new System.Windows.Forms.Padding(4);
-            MinimumSize = new System.Drawing.Size(410, 435);
+            MinimumSize = new System.Drawing.Size(556, 567);
             Name = "ChooseMultiViewPlansForm";
             Text = "請選擇要編輯的視圖";
             ResumeLayout(false);

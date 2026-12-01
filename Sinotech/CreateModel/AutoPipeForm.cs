@@ -1,4 +1,4 @@
-﻿using Autodesk.Revit.DB;
+using Autodesk.Revit.DB;
 using Autodesk.Revit.DB.Plumbing;
 using System;
 using System.Collections.Generic;
@@ -7,7 +7,7 @@ using System.Linq;
 
 namespace Sinotech.CreateModel
 {
-    public partial class AutoPipeForm : System.Windows.Forms.Form
+    public partial class AutoPipeForm : Sinotech.Common.SinotechForm
     {
         Document formDoc = null;
         private static ICollection<Element> pipeSystemTypes = null;

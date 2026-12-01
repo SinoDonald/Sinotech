@@ -1,4 +1,4 @@
-﻿using Autodesk.Revit.DB;
+using Autodesk.Revit.DB;
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -8,7 +8,7 @@ using TaskDialog = Autodesk.Revit.UI.TaskDialog;
 
 namespace Sinotech_2025.UpdateView
 {
-    public partial class EditViewSheetNumberForm : System.Windows.Forms.Form
+    public partial class EditViewSheetNumberForm : Sinotech_2025.Common.SinotechForm
     {
         Document revitDoc = null;
 

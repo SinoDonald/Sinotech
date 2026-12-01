@@ -26,6 +26,9 @@
         /// Required method for Designer support - do not modify
         /// the contents of this method with the code editor.
         /// </summary>
+        private System.Windows.Forms.Panel formBody;
+        private Sinotech.Common.FormGuide formGuide;
+
         private void InitializeComponent()
         {
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(ChooseElems));
@@ -125,14 +128,33 @@
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 17F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(404, 511);
-            this.Controls.Add(this.groupBox1);
-            this.Controls.Add(this.cancelBtn);
-            this.Controls.Add(this.sureBtn);
+            this.formBody = new System.Windows.Forms.Panel();
+            this.formGuide = new Sinotech.Common.FormGuide();
+            this.formBody.SuspendLayout();
+            this.formBody.Size = new System.Drawing.Size(404, 511);
+            this.formBody.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.formBody.BackColor = System.Drawing.Color.FromArgb(246, 249, 250);
+            this.formGuide.Dock = System.Windows.Forms.DockStyle.Top;
+            this.formGuide.Height = 132;
+            this.formGuide.GuideTitle = "選擇保護元件";
+            this.formGuide.Steps = "操作步驟\r\n勾選要鎖定的族群，再按「確定」套用。";
+            this.formGuide.Reminder = "作業提醒\r\n選取單位是族群，使用全選前請確認範圍。";
+            this.sureBtn.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.sureBtn.UseVisualStyleBackColor = false;
+            this.sureBtn.BackColor = System.Drawing.Color.FromArgb(171, 49, 67);
+            this.sureBtn.ForeColor = System.Drawing.Color.White;
+            this.ClientSize = new System.Drawing.Size(540, 643);
+            this.formBody.Controls.Add(this.groupBox1);
+            this.formBody.Controls.Add(this.cancelBtn);
+            this.formBody.Controls.Add(this.sureBtn);
+            this.Controls.Add(this.formBody);
+            this.Controls.Add(this.formGuide);
+            this.formBody.ResumeLayout(false);
+            this.formBody.PerformLayout();
             this.Font = new System.Drawing.Font("微軟正黑體", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(136)));
             this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
             this.Margin = new System.Windows.Forms.Padding(4);
-            this.MinimumSize = new System.Drawing.Size(420, 430);
+            this.MinimumSize = new System.Drawing.Size(556, 562);
             this.Name = "ChooseElems";
             this.Text = "元件保護";
             this.groupBox1.ResumeLayout(false);

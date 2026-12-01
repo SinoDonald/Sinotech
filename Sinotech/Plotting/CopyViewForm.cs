@@ -1,4 +1,4 @@
-﻿using Autodesk.Revit.DB;
+using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
 using System;
 using System.Collections.Generic;
@@ -10,7 +10,7 @@ using View = Autodesk.Revit.DB.View;
 
 namespace Sinotech.Plotting
 {
-    public partial class CopyViewForm : System.Windows.Forms.Form
+    public partial class CopyViewForm : Sinotech.Common.SinotechForm
     {
         public static List<ViewInfo> viewInfoList = new List<ViewInfo>();
         List<string> checkedNodesList = new List<string>(); // 儲存選取的節點

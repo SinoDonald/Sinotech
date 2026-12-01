@@ -26,6 +26,9 @@
         /// Required method for Designer support - do not modify
         /// the contents of this method with the code editor.
         /// </summary>
+        private System.Windows.Forms.Panel formBody;
+        private Sinotech.Common.FormGuide formGuide;
+
         private void InitializeComponent()
         {
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(EditViewSheetNumberForm));
@@ -100,14 +103,33 @@
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 17F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(304, 431);
-            this.Controls.Add(this.tabControl1);
-            this.Controls.Add(this.sureBtn);
-            this.Controls.Add(this.cancelBtn);
+            this.formBody = new System.Windows.Forms.Panel();
+            this.formGuide = new Sinotech.Common.FormGuide();
+            this.formBody.SuspendLayout();
+            this.formBody.Size = new System.Drawing.Size(304, 431);
+            this.formBody.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.formBody.BackColor = System.Drawing.Color.FromArgb(246, 249, 250);
+            this.formGuide.Dock = System.Windows.Forms.DockStyle.Top;
+            this.formGuide.Height = 132;
+            this.formGuide.GuideTitle = "核對圖紙編號";
+            this.formGuide.Steps = "操作步驟\r\n在清單修改目標圖號，核對後按「確定」套用。";
+            this.formGuide.Reminder = "作業提醒\r\n請檢查新圖號是否與其他圖紙重複。";
+            this.sureBtn.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.sureBtn.UseVisualStyleBackColor = false;
+            this.sureBtn.BackColor = System.Drawing.Color.FromArgb(171, 49, 67);
+            this.sureBtn.ForeColor = System.Drawing.Color.White;
+            this.ClientSize = new System.Drawing.Size(540, 563);
+            this.formBody.Controls.Add(this.tabControl1);
+            this.formBody.Controls.Add(this.sureBtn);
+            this.formBody.Controls.Add(this.cancelBtn);
+            this.Controls.Add(this.formBody);
+            this.Controls.Add(this.formGuide);
+            this.formBody.ResumeLayout(false);
+            this.formBody.PerformLayout();
             this.Font = new System.Drawing.Font("微軟正黑體", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(136)));
             this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
             this.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
-            this.MinimumSize = new System.Drawing.Size(320, 470);
+            this.MinimumSize = new System.Drawing.Size(556, 602);
             this.Name = "EditViewSheetNumberForm";
             this.Text = "更新圖號";
             this.tabControl1.ResumeLayout(false);

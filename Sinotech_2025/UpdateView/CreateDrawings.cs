@@ -1,4 +1,4 @@
-﻿using Autodesk.Revit.DB;
+using Autodesk.Revit.DB;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -6,7 +6,7 @@ using System.Windows.Forms;
 
 namespace Sinotech_2025.UpdateView
 {
-    public partial class CreateDrawings : System.Windows.Forms.Form
+    public partial class CreateDrawings : Sinotech_2025.Common.SinotechForm
     {
         public string titleBlocksName = "工程圖核備章"; // 選取的圖框名稱
         public List<string> checkSheets = new List<string>(); // 選取的Sheet名稱

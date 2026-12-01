@@ -1,4 +1,4 @@
-namespace Sinotech.SEM
+﻿namespace Sinotech.SEM
 {
     partial class AutoNumberSettingForm
     {
@@ -14,6 +14,9 @@ namespace Sinotech.SEM
         }
 
         #region Windows Form 設計工具產生的程式碼
+
+        private System.Windows.Forms.Panel formBody;
+        private Sinotech.Common.FormGuide formGuide;
 
         private void InitializeComponent()
         {
@@ -328,12 +331,31 @@ namespace Sinotech.SEM
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 17F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(984, 561);
-            this.Controls.Add(this.mainLayout);
+            this.formBody = new System.Windows.Forms.Panel();
+            this.formGuide = new Sinotech.Common.FormGuide();
+            this.formBody.SuspendLayout();
+            this.formBody.Size = new System.Drawing.Size(984, 561);
+            this.formBody.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.formBody.BackColor = System.Drawing.Color.FromArgb(246, 249, 250);
+            this.formGuide.Dock = System.Windows.Forms.DockStyle.Top;
+            this.formGuide.Height = 132;
+            this.formGuide.GuideTitle = "設定開口與套管編號";
+            this.formGuide.Steps = "操作步驟\r\n核對檔名解析欄位，再分別排列開口與套管順序。";
+            this.formGuide.Reminder = "作業提醒\r\n變更全域欄位會更新所有檔案，請最後核對個別設定。";
+            this.btnOk.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnOk.UseVisualStyleBackColor = false;
+            this.btnOk.BackColor = System.Drawing.Color.FromArgb(171, 49, 67);
+            this.btnOk.ForeColor = System.Drawing.Color.White;
+            this.ClientSize = new System.Drawing.Size(984, 693);
+            this.formBody.Controls.Add(this.mainLayout);
+            this.Controls.Add(this.formBody);
+            this.Controls.Add(this.formGuide);
+            this.formBody.ResumeLayout(false);
+            this.formBody.PerformLayout();
             this.Font = new System.Drawing.Font("微軟正黑體", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(136)));
             this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
             this.Margin = new System.Windows.Forms.Padding(4);
-            this.MinimumSize = new System.Drawing.Size(900, 520);
+            this.MinimumSize = new System.Drawing.Size(900, 652);
             this.Name = "AutoNumberSettingForm";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "開口與套管自動編號設定";

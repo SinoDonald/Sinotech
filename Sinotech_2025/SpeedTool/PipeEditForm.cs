@@ -1,4 +1,4 @@
-﻿using Autodesk.Revit.DB;
+using Autodesk.Revit.DB;
 using Autodesk.Revit.DB.Plumbing;
 using Autodesk.Revit.UI;
 using System;
@@ -9,7 +9,7 @@ using Form = System.Windows.Forms.Form;
 
 namespace Sinotech_2025.SpeedTool
 {
-    public partial class PipeEditForm : Form
+    public partial class PipeEditForm : Sinotech_2025.Common.SinotechForm
     {
         //外部事件處理:讀取其他的cs檔
         ExternalEvent m_externalEvent_PipeCodeColor; // 管線代碼與色彩修改

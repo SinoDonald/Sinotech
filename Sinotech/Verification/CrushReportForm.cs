@@ -1,4 +1,4 @@
-﻿using Autodesk.Revit.DB;
+using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
 using System;
 using System.Collections.Generic;
@@ -9,7 +9,7 @@ using static Sinotech.Verification.CrushReport;
 
 namespace Sinotech.Verification
 {
-    public partial class CrushReportForm : System.Windows.Forms.Form
+    public partial class CrushReportForm : Sinotech.Common.SinotechForm
     {
         UIDocument formUIdoc = null;
         Document formDoc = null;

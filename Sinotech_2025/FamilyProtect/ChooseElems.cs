@@ -1,4 +1,4 @@
-﻿using Autodesk.Revit.DB;
+using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
 using System;
 using System.Collections.Generic;
@@ -10,7 +10,7 @@ using TaskDialog = Autodesk.Revit.UI.TaskDialog;
 
 namespace Sinotech_2025.FamilyProtect
 {
-    public partial class ChooseElems : System.Windows.Forms.Form
+    public partial class ChooseElems : Sinotech_2025.Common.SinotechForm
     {
         UIApplication revitUIApp = null;
         UIDocument revitUIDoc = null;

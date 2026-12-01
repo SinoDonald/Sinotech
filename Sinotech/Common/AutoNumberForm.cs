@@ -1,4 +1,4 @@
-﻿using Autodesk.Revit.DB;
+using Autodesk.Revit.DB;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -8,7 +8,7 @@ using TaskDialog = Autodesk.Revit.UI.TaskDialog;
 
 namespace Sinotech.Common
 {
-    public partial class AutoNumberForm : System.Windows.Forms.Form
+    public partial class AutoNumberForm : Sinotech.Common.SinotechForm
     {
         public bool trueOrFalse = false;
         public string viewFamilyTypeName = string.Empty; // 選取ViewFamilyType的名稱

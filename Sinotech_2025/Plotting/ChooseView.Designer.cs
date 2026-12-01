@@ -27,6 +27,9 @@ namespace Sinotech_2025.Plotting
         /// Required method for Designer support - do not modify
         /// the contents of this method with the code editor.
         /// </summary>
+        private System.Windows.Forms.Panel formBody;
+        private Sinotech_2025.Common.FormGuide formGuide;
+
         private void InitializeComponent()
         {
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(ChooseView));
@@ -128,19 +131,38 @@ namespace Sinotech_2025.Plotting
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 17F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(334, 566);
-            this.Controls.Add(this.label3);
-            this.Controls.Add(this.label2);
-            this.Controls.Add(this.formatCB);
-            this.Controls.Add(this.label1);
-            this.Controls.Add(this.optionCB);
-            this.Controls.Add(this.cancel);
-            this.Controls.Add(this.sure);
-            this.Controls.Add(this.treeView1);
+            this.formBody = new System.Windows.Forms.Panel();
+            this.formGuide = new Sinotech_2025.Common.FormGuide();
+            this.formBody.SuspendLayout();
+            this.formBody.Size = new System.Drawing.Size(334, 566);
+            this.formBody.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.formBody.BackColor = System.Drawing.Color.FromArgb(246, 249, 250);
+            this.formGuide.Dock = System.Windows.Forms.DockStyle.Top;
+            this.formGuide.Height = 132;
+            this.formGuide.GuideTitle = "設定圖紙匯出";
+            this.formGuide.Steps = "操作步驟\r\n勾選圖紙、選擇格式，再設定檔名組合。";
+            this.formGuide.Reminder = "作業提醒\r\n匯出前請核對檔名預覽及格式選項。";
+            this.sure.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.sure.UseVisualStyleBackColor = false;
+            this.sure.BackColor = System.Drawing.Color.FromArgb(171, 49, 67);
+            this.sure.ForeColor = System.Drawing.Color.White;
+            this.ClientSize = new System.Drawing.Size(540, 698);
+            this.formBody.Controls.Add(this.label3);
+            this.formBody.Controls.Add(this.label2);
+            this.formBody.Controls.Add(this.formatCB);
+            this.formBody.Controls.Add(this.label1);
+            this.formBody.Controls.Add(this.optionCB);
+            this.formBody.Controls.Add(this.cancel);
+            this.formBody.Controls.Add(this.sure);
+            this.formBody.Controls.Add(this.treeView1);
+            this.Controls.Add(this.formBody);
+            this.Controls.Add(this.formGuide);
+            this.formBody.ResumeLayout(false);
+            this.formBody.PerformLayout();
             this.Font = new System.Drawing.Font("微軟正黑體", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(136)));
             this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
             this.Margin = new System.Windows.Forms.Padding(4);
-            this.MinimumSize = new System.Drawing.Size(350, 605);
+            this.MinimumSize = new System.Drawing.Size(556, 737);
             this.Name = "ChooseView";
             this.Text = "選擇匯出視圖";
             this.ResumeLayout(false);

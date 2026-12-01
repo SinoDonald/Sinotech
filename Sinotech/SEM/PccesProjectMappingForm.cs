@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
@@ -6,7 +6,7 @@ using System.Windows.Forms;
 
 namespace Sinotech.SEM
 {
-    internal sealed class PccesProjectMappingForm : Form
+    internal sealed class PccesProjectMappingForm : Sinotech.Common.SinotechForm
     {
         private readonly DataGridView grid;
         private readonly PccesProjectMappingStore store;
@@ -118,6 +118,10 @@ namespace Sinotech.SEM
             Controls.Add(layout);
             AcceptButton = confirm;
             CancelButton = cancel;
+            Sinotech.Common.FormAppearance.Apply(this, confirm,
+                "核對 PCCES 分類",
+                "逐列核對備註代碼與工程項目，再按「確認並匯出」。",
+                "請特別檢查醒目標示的項目，分類會影響數量歸屬。");
         }
 
         private void InitializeComponent()

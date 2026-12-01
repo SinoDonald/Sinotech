@@ -13,7 +13,7 @@ using TextBox = System.Windows.Forms.TextBox;
 
 namespace Sinotech.Plotting
 {
-    public partial class ChooseView : System.Windows.Forms.Form
+    public partial class ChooseView : Sinotech.Common.SinotechForm
     {
         public class ViewInfo
         {
@@ -43,7 +43,7 @@ namespace Sinotech.Plotting
         private void InitializeFileNaming()
         {
             SuspendLayout();
-            ClientSize = new System.Drawing.Size(620, 650);
+            ClientSize = new System.Drawing.Size(620, 650 + formGuide.Height);
             MinimumSize = Size;
             label3.Text = "匯出檔名（最多三個圖紙參數）";
             label3.Location = new System.Drawing.Point(139, 13);
@@ -60,8 +60,8 @@ namespace Sinotech.Plotting
                 combo.SelectedItem = i == 0 ? DefaultNameParameter : "（不使用）";
                 nameParameters[i] = combo;
                 combo.SelectedIndexChanged += (sender, args) => UpdateNamePreview();
-                Controls.Add(label);
-                Controls.Add(combo);
+                formBody.Controls.Add(label);
+                formBody.Controls.Add(combo);
                 if (i < 2)
                 {
                     var separatorLabel = new Label { Text = "連接 " + (i + 1), AutoSize = true,
@@ -70,18 +70,18 @@ namespace Sinotech.Plotting
                         Location = new System.Drawing.Point(70 + i * 200, 124) };
                     nameSeparators[i] = separator;
                     separator.TextChanged += (sender, args) => UpdateNamePreview();
-                    Controls.Add(separatorLabel);
-                    Controls.Add(separator);
+                    formBody.Controls.Add(separatorLabel);
+                    formBody.Controls.Add(separator);
                 }
             }
             namePreview = new Label { AutoEllipsis = true, Width = 590, Height = 45,
                 Location = new System.Drawing.Point(13, 155) };
-            Controls.Add(namePreview);
+            formBody.Controls.Add(namePreview);
             treeView1.AfterSelect += (sender, args) => UpdateNamePreview();
             UpdateNamePreview();
             ResumeLayout(false);
             LayoutExportControls();
-            ClientSizeChanged += (sender, args) => LayoutExportControls();
+            formBody.ClientSizeChanged += (sender, args) => LayoutExportControls();
         }
 
         private void LayoutExportControls()
@@ -90,16 +90,16 @@ namespace Sinotech.Plotting
             // 造成設計工具的 Anchor 基準仍停留在原始窄版視窗。
             const int margin = 13;
             const int listTop = 205;
-            int footerTop = ClientSize.Height - margin - 33;
-            treeView1.SetBounds(margin, listTop, ClientSize.Width - margin * 2,
+            int footerTop = formBody.ClientSize.Height - margin - 33;
+            treeView1.SetBounds(margin, listTop, formBody.ClientSize.Width - margin * 2,
                 Math.Max(100, footerTop - listTop - 12));
             treeView1.BorderStyle = BorderStyle.FixedSingle;
             treeView1.FullRowSelect = true;
             treeView1.HideSelection = false;
             optionCB.SetBounds(margin, footerTop + 4, 200, 25);
-            cancel.SetBounds(ClientSize.Width - margin - 72, footerTop, 72, 33);
+            cancel.SetBounds(formBody.ClientSize.Width - margin - 72, footerTop, 72, 33);
             sure.SetBounds(cancel.Left - 12 - 72, footerTop, 72, 33);
-            if (namePreview != null) namePreview.Width = ClientSize.Width - margin * 2;
+            if (namePreview != null) namePreview.Width = formBody.ClientSize.Width - margin * 2;
         }
 
         private string BuildFileName(ViewInfo info)
@@ -242,6 +242,7 @@ namespace Sinotech.Plotting
                     {
                         formatOption.options.Add(printSetting.Name);
                     }
+                    formatOption.options.Add(NativeA1Name);
                 }
                 formatOptionList.Add(formatOption);
             }
@@ -591,8 +592,17 @@ namespace Sinotech.Plotting
             Close(); // 關閉
         }
         // PrintSetting 與原生 PDFExportOptions 是兩套設定，必須明確轉換。
+        private const string NativeA1Name = "Revit 原生 PDF（A1 橫向 100%）";
+        private static PDFExportOptions NativeA1Options() => new PDFExportOptions
+        {
+            PaperFormat = ExportPaperFormat.ISO_A1, PaperOrientation = PageOrientationType.Landscape,
+            ZoomType = ZoomType.Zoom, ZoomPercentage = 100, PaperPlacement = PaperPlacementType.LowerLeft,
+            OriginOffsetX = 0, OriginOffsetY = 0, ColorDepth = ColorDepthType.BlackLine
+        };
+
         private PDFExportOptions CreatePdfExportOptions(Document doc)
         {
+            if (optionCB.Text == NativeA1Name) return NativeA1Options();
             if (string.IsNullOrWhiteSpace(optionCB.Text)) return new PDFExportOptions();
             PrintSetting setting = new FilteredElementCollector(doc).OfClass(typeof(PrintSetting))
                 .Cast<PrintSetting>().FirstOrDefault(item => item.Name == optionCB.Text);
@@ -606,7 +616,15 @@ namespace Sinotech.Plotting
             {
                 // 列印設定的紙張必須存在於「目前印表機」，否則 Revit 讀取紙張會拋例外；
                 // 例如 A1-PDF 以 PDFCreator 建立，但目前印表機為 Epson（沒有 A1）。
-                return ConvertWithCompatiblePrinter(doc, setting, ex);
+                try { return ConvertWithCompatiblePrinter(doc, setting, ex); }
+                catch (Exception failure)
+                {
+                    var choice = TaskDialog.Show("PDF 匯出", "無法使用列印設定「" + setting.Name
+                        + "」。是否改用 Revit 原生 PDF 匯出？\nA1 橫向、100%、左下角零偏移、黑線。",
+                        TaskDialogCommonButtons.Yes | TaskDialogCommonButtons.No, TaskDialogResult.No);
+                    if (choice == TaskDialogResult.Yes) return NativeA1Options();
+                    throw new InvalidOperationException("未使用替代配置。請重新選擇設定。", failure);
+                }
             }
         }
 

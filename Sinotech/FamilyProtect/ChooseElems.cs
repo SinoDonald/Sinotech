@@ -1,4 +1,4 @@
-﻿using Autodesk.Revit.DB;
+using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
 using System;
 using System.Collections.Generic;
@@ -9,7 +9,7 @@ using System.Windows.Forms;
 
 namespace Sinotech.FamilyProtect
 {
-    public partial class ChooseElems : System.Windows.Forms.Form
+    public partial class ChooseElems : Sinotech.Common.SinotechForm
     {
         UIApplication revitUIApp = null;
         UIDocument revitUIDoc = null;
