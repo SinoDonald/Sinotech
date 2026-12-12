@@ -46,7 +46,7 @@
       <ExcludeAssets>runtime</ExcludeAssets>
     </PackageReference>
     <!-- Revit 2025 使用 .NET 8。連 compile 資產也必須排除，否則 DLL 仍會要求 Json 10。 -->
-    <PackageReference Include="System.Text.Json" Version="10.0.10" ExcludeAssets="all" PrivateAssets="all" />
+    <PackageReference Include="System.Text.Json" Version="10.0.16" ExcludeAssets="all" PrivateAssets="all" />
   </ItemGroup>
 
   <!-- ── Revit 2025 API 參考 ── -->
