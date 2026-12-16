@@ -307,6 +307,12 @@ namespace Sinotech_2025.Properties {
                 return ((System.Drawing.Bitmap)(obj));
             }
         }
+        public static System.Drawing.Bitmap 用地畫線 {
+            get {
+                object obj = ResourceManager.GetObject("用地畫線", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
         
         /// <summary>
         ///   查詢類型 System.Drawing.Bitmap 的當地語系化資源。
@@ -314,6 +320,12 @@ namespace Sinotech_2025.Properties {
         public static System.Drawing.Bitmap 自動升版_原圖 {
             get {
                 object obj = ResourceManager.GetObject("自動升版_原圖", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        public static System.Drawing.Bitmap 用地畫線_原圖 {
+            get {
+                object obj = ResourceManager.GetObject("用地畫線_原圖", resourceCulture);
                 return ((System.Drawing.Bitmap)(obj));
             }
         }

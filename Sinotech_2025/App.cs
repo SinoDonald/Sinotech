@@ -122,6 +122,11 @@ namespace Sinotech_2025
             autoUpdateBtn.ToolTip = "【功能介紹】\n以目前 Revit 版本逐一開啟來源資料夾及子資料夾內的 RVT，並另存至指定資料夾。";
             autoUpdateBtn.LongDescription = "【使用步驟】\n1. 先儲存目前開啟的模型；處理過程會切換文件並關閉前一份文件。\n2. 點選「自動升版」，選擇來源 RVT 資料夾。\n3. 選擇另存的目標資料夾，等待逐檔開啟與儲存。\n4. 查看失敗清單並核對目標檔案；高於目前 Revit 年度的檔案無法降版。";
             autoUpdateBtn.ToolTipImage = convertFromBitmap(Properties.Resources.自動升版_原圖, 250);
+            PushButton landBtn = ribbonPanel.AddItem(new PushButtonData("LandBoundary", "用地畫線", addinAssmeblyPath, "Sinotech_2025.SpeedTool.LandBoundary")) as PushButton;
+            landBtn.LargeImage = convertFromBitmap(Properties.Resources.用地畫線);
+            landBtn.ToolTip = "【功能介紹】\n依目前平面視圖比例，沿連結 CAD 圖層連續繪製「一 十 一 十」用地界線，並建立詳圖群組。";
+            landBtn.LongDescription = "【使用步驟】\n1. 開啟已連結 CAD 的平面視圖，確認比例後點選「用地畫線」。\n2. 選擇連結 CAD，搜尋並勾選要繪製的圖層。\n3. 選擇是否將封閉輪廓獨立成組，按「預覽數量」並確認繪製。\n4. CAD 或視圖比例變更後，請刪除舊群組再重新繪製。";
+            landBtn.ToolTipImage = convertFromBitmap(Properties.Resources.用地畫線_原圖, 250);
 
             // 添加「CSD」面板
             try { ribbonPanel = application.CreateRibbonPanel("中興自動化", "CSD"); }
