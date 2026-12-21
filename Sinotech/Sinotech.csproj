@@ -180,24 +180,31 @@
     <Reference Include="System.Data" />
     <Reference Include="System.Xml" />
     <Reference Include="UglyToad.PdfPig, Version=0.1.15.0, Culture=neutral, PublicKeyToken=605d367334e74123, processorArchitecture=MSIL">
+      <Private>False</Private>
       <HintPath>..\packages\PdfPig.0.1.15\lib\net471\UglyToad.PdfPig.dll</HintPath>
     </Reference>
     <Reference Include="UglyToad.PdfPig.Core, Version=0.1.15.0, Culture=neutral, PublicKeyToken=605d367334e74123, processorArchitecture=MSIL">
+      <Private>False</Private>
       <HintPath>..\packages\PdfPig.0.1.15\lib\net471\UglyToad.PdfPig.Core.dll</HintPath>
     </Reference>
     <Reference Include="UglyToad.PdfPig.DocumentLayoutAnalysis, Version=0.1.15.0, Culture=neutral, PublicKeyToken=605d367334e74123, processorArchitecture=MSIL">
+      <Private>False</Private>
       <HintPath>..\packages\PdfPig.0.1.15\lib\net471\UglyToad.PdfPig.DocumentLayoutAnalysis.dll</HintPath>
     </Reference>
     <Reference Include="UglyToad.PdfPig.Fonts, Version=0.1.15.0, Culture=neutral, PublicKeyToken=605d367334e74123, processorArchitecture=MSIL">
+      <Private>False</Private>
       <HintPath>..\packages\PdfPig.0.1.15\lib\net471\UglyToad.PdfPig.Fonts.dll</HintPath>
     </Reference>
     <Reference Include="UglyToad.PdfPig.Package, Version=0.1.15.0, Culture=neutral, processorArchitecture=MSIL">
+      <Private>False</Private>
       <HintPath>..\packages\PdfPig.0.1.15\lib\net471\UglyToad.PdfPig.Package.dll</HintPath>
     </Reference>
     <Reference Include="UglyToad.PdfPig.Tokenization, Version=0.1.15.0, Culture=neutral, PublicKeyToken=605d367334e74123, processorArchitecture=MSIL">
+      <Private>False</Private>
       <HintPath>..\packages\PdfPig.0.1.15\lib\net471\UglyToad.PdfPig.Tokenization.dll</HintPath>
     </Reference>
     <Reference Include="UglyToad.PdfPig.Tokens, Version=0.1.15.0, Culture=neutral, PublicKeyToken=605d367334e74123, processorArchitecture=MSIL">
+      <Private>False</Private>
       <HintPath>..\packages\PdfPig.0.1.15\lib\net471\UglyToad.PdfPig.Tokens.dll</HintPath>
     </Reference>
     <Reference Include="System.Xaml" />
@@ -642,4 +649,22 @@
       <LogicalName>Sinotech.BatchExport.Sinotech.ico</LogicalName>
     </EmbeddedResource>
   </ItemGroup>
+  <!-- Follow NuGet's resolved assemblies even if an update resets Copy Local. -->
+  <Target Name="EmbedPdfPig" AfterTargets="ResolveAssemblyReferences">
+    <ItemGroup>
+      <_PdfPig Include="@(ReferencePath)"
+               Condition="$([System.String]::Copy('%(ReferencePath.Filename)').StartsWith('UglyToad.PdfPig'))" />
+      <ReferenceCopyLocalPaths Remove="@(_PdfPig)" />
+      <_PdfPigMain Include="@(_PdfPig)" Condition="'%(_PdfPig.Filename)' == 'UglyToad.PdfPig'" />
+      <!-- PdfPig.Tokens also uses HashCode when reading PDFs on .NET Framework. -->
+      <_PdfPig Include="@(ReferencePath)" Condition="'%(ReferencePath.Filename)' == 'Microsoft.Bcl.HashCode'" />
+      <EmbeddedResource Include="@(_PdfPig)"
+                        Condition="'%(_PdfPig.Filename)' != 'UglyToad.PdfPig.Package' and '%(_PdfPig.Filename)' != 'UglyToad.PdfPig.DocumentLayoutAnalysis'">
+        <LogicalName>PdfPig.%(Filename)%(Extension)</LogicalName>
+        <WithCulture>false</WithCulture>
+        <Type>Non-Resx</Type>
+      </EmbeddedResource>
+    </ItemGroup>
+    <Error Condition="'@(_PdfPigMain)' == ''" Text="找不到 PdfPig 組件，請先還原 NuGet 套件。" />
+  </Target>
 </Project>

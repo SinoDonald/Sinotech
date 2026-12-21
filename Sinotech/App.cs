@@ -1,4 +1,4 @@
-using Autodesk.Revit.UI;
+﻿using Autodesk.Revit.UI;
 using System;
 using System.Collections.Generic;
 using System.Reflection;
@@ -19,6 +19,7 @@ namespace Sinotech
         public string addinAssmeblyPath = Assembly.GetExecutingAssembly().Location; // 封包版路徑位址
         public Result OnStartup(UIControlledApplication application)
         {
+            AppDomain.CurrentDomain.AssemblyResolve += PdfDependencies.ResolvePdfPig;
             Encoding.RegisterProvider(CodePagesEncodingProvider.Instance); // 支援中文編碼, 解決 Revit 2025 (.NET 8) 不支援 IBM437 編碼的問題
 
             // 創建一個新的選單
@@ -282,7 +283,59 @@ namespace Sinotech
 
         public Result OnShutdown(UIControlledApplication application)
         {
+            AppDomain.CurrentDomain.AssemblyResolve -= PdfDependencies.ResolvePdfPig;
             return Result.Succeeded;
         }
+    }
+
+    // Keep PdfPig out of the installer dependency scan and resolve its private dependencies on demand.
+    internal static class PdfDependencies
+    {
+        private static readonly Dictionary<string, Assembly> PdfAssemblies = new Dictionary<string, Assembly>();
+
+        internal static Assembly ResolvePdfPig(object sender, ResolveEventArgs args)
+        {
+            var owner = typeof(PdfDependencies).Assembly;
+            var name = new AssemblyName(args.Name);
+            if (name.Name == "System.Memory" || name.Name == "System.Buffers")
+            {
+                lock (PdfAssemblies)
+                {
+                    if (!PdfAssemblies.ContainsValue(args.RequestingAssembly))
+                        return null;
+                }
+                var file = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(owner.Location), name.Name + ".dll");
+                if (!System.IO.File.Exists(file))
+                    return null;
+                var candidate = AssemblyName.GetAssemblyName(file);
+                if (candidate.Version.Major != name.Version.Major || candidate.Version < name.Version ||
+                    !System.Linq.Enumerable.SequenceEqual(candidate.GetPublicKeyToken(), name.GetPublicKeyToken()))
+                    return null;
+                return Assembly.LoadFrom(file);
+            }
+            if (name.Name != "Microsoft.Bcl.HashCode" && !name.Name.StartsWith("UglyToad.PdfPig", StringComparison.Ordinal))
+                return null;
+
+            lock (PdfAssemblies)
+            {
+                if (name.Name == "Microsoft.Bcl.HashCode" && !PdfAssemblies.ContainsValue(args.RequestingAssembly))
+                    return null;
+                if (args.RequestingAssembly != null && args.RequestingAssembly != owner && !PdfAssemblies.ContainsValue(args.RequestingAssembly))
+                    return null;
+                if (PdfAssemblies.TryGetValue(args.Name, out var loaded))
+                    return loaded;
+                using var resource = owner.GetManifestResourceStream("PdfPig." + name.Name + ".dll");
+                if (resource == null)
+                    return null;
+                using var buffer = new System.IO.MemoryStream();
+                resource.CopyTo(buffer);
+                var assembly = Assembly.Load(buffer.ToArray());
+                if (assembly.FullName != args.Name)
+                    return null;
+                PdfAssemblies.Add(args.Name, assembly);
+                return assembly;
+            }
+        }
+
     }
 }
