@@ -5,21 +5,36 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media.Imaging;
+using System.Windows.Media;
+using Forms = System.Windows.Forms;
 
 namespace Sinotech_2025.SpeedTool;
 
+internal record LandLineSettings(string Name, int Weight, byte R, byte G, byte B);
+
 public partial class LandBoundaryWindow : Window
 {
+    private readonly LandLineSettings defaults;
+    private readonly Func<LandLineSettings, (bool Valid, string Hint)> validate;
+    private Color color;
+    internal LandLineSettings Settings => new(StyleName.Text.Trim(), Weight.SelectedIndex + 1, color.R, color.G, color.B);
     private readonly Func<int, IEnumerable<string>> readLayers;
     private IEnumerable<CheckBox> Rows => Layers.Children.Cast<CheckBox>();
     internal string[] SelectedLayers => Rows.Where(c => c.IsChecked == true).Select(c => (string)c.DataContext).ToArray();
     internal bool Separate => Split.IsChecked == true;
     private bool preview;
 
-    internal LandBoundaryWindow(string scope, string[] links, Func<int, IEnumerable<string>> readLayers)
+    internal LandBoundaryWindow(string scope, string[] links, Func<int, IEnumerable<string>> readLayers,
+        LandLineSettings defaults, Func<LandLineSettings, (bool Valid, string Hint)> validate)
     {
         InitializeComponent();
         this.readLayers = readLayers;
+        this.defaults = defaults;
+        this.validate = validate;
+        Weight.ItemsSource = Enumerable.Range(1, 16);
+        ResetStyle(this, null);
+        StyleName.TextChanged += (_, _) => UpdateSelection();
+        Weight.SelectionChanged += (_, _) => UpdateSelection();
         using var icon = typeof(LandBoundaryWindow).Assembly.GetManifestResourceStream("Sinotech.BatchExport.Sinotech.ico");
         Artwork.Source = Icon = BitmapFrame.Create(icon, BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
         ViewScope.ToolTip = ViewScope.Text = $"目前視圖　{scope}";
@@ -42,10 +57,10 @@ public partial class LandBoundaryWindow : Window
                     DataContext = name, ToolTip = name, Content = new TextBlock { Text = name, TextTrimming = TextTrimming.CharacterEllipsis },
                     IsChecked = Layers.Children.Count == 0 && name.Contains("用地")
                 };
-                row.Click += (_, _) => UpdateSelection();
+                row.Click += (_, _) => SortLayers();
                 Layers.Children.Add(row);
             }
-            UpdateSelection();
+            SortLayers();
         }
         catch (Exception ex)
         {
@@ -69,7 +84,55 @@ public partial class LandBoundaryWindow : Window
     private void SetVisible(bool selected)
     {
         foreach (var row in Rows.Where(c => c.Visibility == Visibility.Visible)) row.IsChecked = selected;
+        SortLayers();
+    }
+
+    private void SortLayers()
+    {
+        var sorted = Rows.OrderByDescending(c => c.IsChecked == true)
+            .ThenBy(c => (string)c.DataContext, StringComparer.CurrentCultureIgnoreCase).ToArray();
+        Layers.Children.Clear();
+        foreach (var row in sorted) Layers.Children.Add(row);
+        LayerScroll.ScrollToTop();
         UpdateSelection();
+    }
+
+    private void ResetStyle(object sender, RoutedEventArgs e)
+    {
+        StyleName.Text = defaults.Name;
+        Weight.SelectedIndex = defaults.Weight - 1;
+        SetColor(Color.FromRgb(defaults.R, defaults.G, defaults.B));
+    }
+
+    private sealed record ColorDialogOwner(IntPtr Handle) : Forms.IWin32Window;
+
+    private void ChooseColor(object sender, RoutedEventArgs e)
+    {
+        using var picker = new Forms.ColorDialog
+        {
+            FullOpen = true, Color = System.Drawing.Color.FromArgb(color.R, color.G, color.B)
+        };
+        if (picker.ShowDialog(new ColorDialogOwner(new System.Windows.Interop.WindowInteropHelper(this).Handle)) == Forms.DialogResult.OK)
+            SetColor(Color.FromRgb(picker.Color.R, picker.Color.G, picker.Color.B));
+    }
+
+    private void SetColor(Color value)
+    {
+        color = value;
+        Swatch.Background = new SolidColorBrush(color);
+        Rgb.Text = $"RGB {color.R}, {color.G}, {color.B}";
+        UpdateSelection();
+    }
+
+    private (bool Valid, string Hint) CheckStyle()
+    {
+        var settings = Settings;
+        if (settings.Name.Length == 0) return (false, "請輸入品類名稱。");
+        if (settings.Name.Length > 255) return (false, "品類名稱不可超過 255 個字元。");
+        if (settings.Name.Any(c => char.IsControl(c) || "{}[]|;<>?~:`\\".Contains(c)))
+            return (false, "品類名稱含不允許的特殊字元，請更名。");
+        if (settings.Weight is < 1 or > 16) return (false, "請選擇 1 至 16 的線粗。");
+        return validate(settings);
     }
 
     private void UpdateSelection()
@@ -78,7 +141,10 @@ public partial class LandBoundaryWindow : Window
         int shown = Rows.Count(c => c.Visibility == Visibility.Visible);
         SelectionCount.Text = Layers.Children.Count == 0 ? "找不到線段，請切換 CAD。"
             : $"已選 {count} / {Layers.Children.Count} 個圖層" + (shown < Layers.Children.Count ? $"　搜尋結果 {shown} 個" : "");
-        RunButton.IsEnabled = count > 0;
+        var check = CheckStyle();
+        StyleHint.Text = check.Hint;
+        StyleHint.Foreground = (Brush)FindResource(check.Valid ? "Muted" : "Accent");
+        RunButton.IsEnabled = count > 0 && check.Valid;
     }
 
     internal bool RequestPreview()
@@ -90,6 +156,7 @@ public partial class LandBoundaryWindow : Window
 
     private void Run(object sender, RoutedEventArgs e)
     {
+        if (!RunButton.IsEnabled) return;
         preview = true;
         Hide();
     }

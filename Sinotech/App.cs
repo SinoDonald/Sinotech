@@ -126,7 +126,7 @@ namespace Sinotech
             PushButton landBtn = ribbonPanel.AddItem(new PushButtonData("LandBoundary", "用地畫線", addinAssmeblyPath, "Sinotech.SpeedTool.LandBoundary")) as PushButton;
             landBtn.LargeImage = convertFromBitmap(Properties.Resources.用地畫線);
             landBtn.ToolTip = "【功能介紹】\n依目前平面視圖比例，沿連結 CAD 圖層連續繪製「一 十 一 十」用地界線，並建立詳圖群組。";
-            landBtn.LongDescription = "【使用步驟】\n1. 開啟已連結 CAD 的平面視圖，確認比例後點選「用地畫線」。\n2. 選擇連結 CAD，搜尋並勾選要繪製的圖層。\n3. 選擇是否將封閉輪廓獨立成組，按「預覽數量」並確認繪製。\n4. CAD 或視圖比例變更後，請刪除舊群組再重新繪製。";
+            landBtn.LongDescription = "【使用步驟】\n1. 開啟已連結 CAD 的平面視圖，確認比例後點選「用地畫線」。\n2. 選擇連結 CAD，搜尋並勾選要繪製的圖層。\n3. 設定品類、線粗及顏色。勾選「每條連續路徑獨立成組」可依路徑分組，取消勾選則全部合為一組。\n4. 按「預覽數量」確認繪製。CAD 或比例變更後，請刪除舊群組再重新繪製。";
             landBtn.ToolTipImage = convertFromBitmap(Properties.Resources.用地畫線_原圖, 250);
 
             // 添加「CSD」面板

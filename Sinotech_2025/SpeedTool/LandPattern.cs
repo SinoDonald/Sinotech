@@ -9,10 +9,44 @@ internal static class LandPattern
 {
     internal const double Tolerance = 1 / 304.8;
 
+    internal record Batch(string Layer, List<(Point A, Point B)> Lines);
+
+    internal static List<Batch> Plan(Dictionary<string, List<IList<Point>>> data, string[] layers,
+        bool separate, int scale, double minimum)
+    {
+        var result = new List<Batch>();
+        var label = layers.Length == 1 ? layers[0] : "多圖層";
+        var combined = new Batch(label, new());
+        // Build paths from CAD endpoints before introducing the gaps in the printed pattern.
+        foreach (var chain in Chains(layers.SelectMany(layer => data[layer])))
+        {
+            var batch = separate ? new Batch(label, new()) : combined;
+            batch.Lines.AddRange(Draw(chain, scale, minimum));
+            if (separate && batch.Lines.Count > 0) result.Add(batch);
+        }
+        if (combined.Lines.Count > 0) result.Add(combined);
+        return result;
+    }
+
     private sealed class Node(Point point)
     {
         public readonly Point Position = point;
         public readonly List<Node> Neighbors = new();
+    }
+
+    // A CAD line can retrace part of a polyline edge from a shared vertex.
+    // Only discard a dead end, never a vertex that continues to another edge.
+    private static bool RetracesEdge(Node start, Node end, Node other)
+    {
+        if (end == other) return false;
+        var stub = end.Position - start.Position;
+        var edge = other.Position - start.Position;
+        if (stub.LengthSquared >= edge.LengthSquared || Vector.Multiply(stub, edge) <= 0)
+            return false;
+
+        // Require both near-parallel directions and a sub-millimetre lateral offset.
+        double offset = Math.Abs(Vector.CrossProduct(stub, edge)) / edge.Length;
+        return offset <= Tolerance && offset <= stub.Length * 1e-6;
     }
 
     // Snap endpoints in adjacent 1 mm grid cells, including across cell boundaries.
@@ -52,8 +86,22 @@ internal static class LandPattern
             }
         }
 
+        // Evaluate the original graph before pruning so removal cannot cascade.
+        var nodesByCell = cells.Values.SelectMany(c => c).ToList();
+        var duplicates = nodesByCell.Where(n => n.Neighbors.Count == 1)
+            .Where(end => end.Neighbors[0].Neighbors.Any(other => RetracesEdge(end.Neighbors[0], end, other)))
+            .ToList();
+        foreach (var end in duplicates)
+        {
+            var start = end.Neighbors[0];
+            start.Neighbors.Remove(end);
+            end.Neighbors.Clear();
+            edges.Remove((start, end));
+            edges.Remove((end, start));
+        }
+
         // Start at branches first, then free ends, then remaining cycles.
-        foreach (var start in cells.Values.SelectMany(c => c)
+        foreach (var start in nodesByCell
                      .OrderBy(n => n.Neighbors.Count > 2 ? 0 : n.Neighbors.Count == 1 ? 1 : 2))
         foreach (var neighbor in start.Neighbors)
         {

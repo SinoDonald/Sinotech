@@ -7,6 +7,7 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using Point = System.Windows.Point;
 using Forms = System.Windows.Forms;
+using Batch = Sinotech.SpeedTool.LandPattern.Batch;
 
 namespace Sinotech.SpeedTool
 {
@@ -16,18 +17,6 @@ namespace Sinotech.SpeedTool
         const string Title = "用地畫線";
         const string DefaultStyle = "用地_十字線";
         const GraphicsStyleType Projection = GraphicsStyleType.Projection;
-        internal sealed class Batch
-        {
-            internal readonly string Layer;
-            internal readonly bool Closed;
-            internal readonly List<(Point A, Point B)> Lines = new List<(Point A, Point B)>();
-
-            internal Batch(string layer, bool closed)
-            {
-                Layer = layer;
-                Closed = closed;
-            }
-        }
         private sealed class Owner : Forms.IWin32Window
         {
             public IntPtr Handle { get; }
@@ -52,26 +41,33 @@ namespace Sinotech.SpeedTool
                     return Result.Cancelled;
                 }
                 var owner = new Owner(commandData.Application.MainWindowHandle);
+                var existing = doc.Settings.Categories.get_Item(BuiltInCategory.OST_Lines).SubCategories
+                    .Cast<Category>().ToDictionary(c => c.Name, StringComparer.OrdinalIgnoreCase);
+                var defaults = DefaultSettings(existing);
                 Dictionary<string, List<IList<Point>>> data = null;
                 var dialog = new LandBoundaryWindow($"{view.Name}　比例 1:{view.Scale}",
                     links.Select(link => $"{doc.GetElement(link.GetTypeId()).Name}   [ID {link.Id.Value}]").ToArray(),
-                    index => (data = Read(view, links[index])).Keys);
+                    index => (data = Read(view, links[index])).Keys, defaults, settings => Validate(existing, settings));
                 new System.Windows.Interop.WindowInteropHelper(dialog).Owner = owner.Handle;
                 List<Batch> batches;
+                LandLineSettings settings;
                 try
                 {
                     while (true)
                     {
                         if (!dialog.RequestPreview()) return Result.Cancelled;
-                        batches = Plan(view, data, dialog.SelectedLayers, dialog.Separate);
+                        settings = dialog.Settings;
+                        var layers = dialog.SelectedLayers;
+                        batches = LandPattern.Plan(data, layers, dialog.Separate, view.Scale,
+                            doc.Application.ShortCurveTolerance * 1.05);
                         if (batches.Count == 0)
                         {
                             TaskDialog.Show(Title, "所選圖層沒有可繪製的線段。");
                             continue;
                         }
-                        var counts = batches.GroupBy(b => b.Layer).ToList();
-                        var summary = string.Join("\n", counts.Take(12).Select(g => $"{g.Key}  ·  {g.Count()} 組"));
-                        if (counts.Count > 12) summary += $"\n另有 {counts.Count - 12} 個圖層";
+                        var summary = $"已選 {layers.Length} 個圖層　" + (dialog.Separate ? "依連續路徑分組" : "全部合為一組");
+                        summary += $"\n{(existing.ContainsKey(settings.Name) ? "沿用既有" : "建立新")}品類「{settings.Name}」" +
+                            $"\n線粗 {settings.Weight}　RGB {settings.R}, {settings.G}, {settings.B}";
                         summary += $"\n\n共 {batches.Sum(b => b.Lines.Count):N0} 條詳圖線，{batches.Count} 個詳圖群組。\n要在目前視圖繪製嗎？";
                         if (Forms.MessageBox.Show(owner, summary, "用地畫線｜預覽", Forms.MessageBoxButtons.YesNo,
                             Forms.MessageBoxIcon.Question) == Forms.DialogResult.Yes) break;
@@ -80,7 +76,7 @@ namespace Sinotech.SpeedTool
                 finally { dialog.Close(); }
                 using var tx = new Transaction(doc, Title);
                 tx.Start();
-                Write(view, batches);
+                Write(view, batches, SolidStyle(doc, existing, settings));
                 if (tx.Commit() != TransactionStatus.Committed) return Result.Failed;
                 TaskDialog.Show(Title, $"已在「{view.Name}」建立 {batches.Sum(b => b.Lines.Count):N0} 條詳圖線，共 {batches.Count} 個詳圖群組。");
                 return Result.Succeeded;
@@ -121,48 +117,54 @@ namespace Sinotech.SpeedTool
             return layers;
         }
 
-        internal static List<Batch> Plan(ViewPlan view, Dictionary<string, List<IList<Point>>> data, string[] layers,
-            bool separate)
+        static LandLineSettings DefaultSettings(Dictionary<string, Category> existing)
         {
-            var result = new List<Batch>();
-            double minimum = view.Document.Application.ShortCurveTolerance * 1.05;
-            foreach (var layer in layers)
-            {
-                var shared = new Batch(layer, false);
-                foreach (var chain in LandPattern.Chains(data[layer]))
-                {
-                    var batch = separate && chain[0] == chain[chain.Count - 1] ? new Batch(layer, true) : shared;
-                    batch.Lines.AddRange(LandPattern.Draw(chain, view.Scale, minimum));
-                    if (batch.Closed && batch.Lines.Count > 0) result.Add(batch);
-                }
-                if (shared.Lines.Count > 0) result.Add(shared);
-            }
-            return result;
-        }
-
-        static Category SolidStyle(Document doc)
-        {
-            var categories = doc.Settings.Categories;
-            var lines = categories.get_Item(BuiltInCategory.OST_Lines);
-            var existing = lines.SubCategories.Cast<Category>().ToDictionary(c => c.Name, StringComparer.OrdinalIgnoreCase);
             existing.TryGetValue("用地", out var source);
             string name = DefaultStyle;
             for (int i = 1; existing.TryGetValue(name, out var found); i++)
             {
-                if (found.GetLinePatternId(Projection) == LinePatternElement.GetSolidPatternId()) return found;
+                if (found.GetLinePatternId(Projection) == LinePatternElement.GetSolidPatternId())
+                {
+                    source = found;
+                    break;
+                }
                 name = DefaultStyle + "_實線" + i;
             }
-            var style = categories.NewSubcategory(lines, name);
-            style.LineColor = source?.LineColor ?? new Color(255, 128, 64);
-            style.SetLineWeight(source?.GetLineWeight(Projection) ?? 3, Projection);
+            var color = source?.LineColor ?? new Color(255, 128, 64);
+            return new LandLineSettings(name, source?.GetLineWeight(Projection) ?? 3, color.Red, color.Green, color.Blue);
+        }
+
+        static (bool Valid, string Hint) Validate(Dictionary<string, Category> existing, LandLineSettings settings)
+        {
+            if (!existing.TryGetValue(settings.Name, out var found))
+                return NamingUtils.IsValidName(settings.Name)
+                    ? (true, "確認繪製時會建立新的實線品類。")
+                    : (false, "品類名稱含 Revit 不允許的字元，請更名。");
+            if (found.Id.Value < 0 || found.GetLinePatternId(Projection) != LinePatternElement.GetSolidPatternId())
+                return (false, "品類已存在且為系統品類或非實線，請使用其他名稱。");
+            var color = found.LineColor;
+            if (found.GetLineWeight(Projection) != settings.Weight || color.Red != settings.R ||
+                color.Green != settings.G || color.Blue != settings.B)
+                return (false, "同名品類的線粗或顏色不同，請更名後建立，以免影響既有線條。");
+            return (true, "同名實線品類已存在，將沿用相同設定。");
+        }
+
+        static Category SolidStyle(Document doc, Dictionary<string, Category> existing, LandLineSettings settings)
+        {
+            if (existing.TryGetValue(settings.Name, out var found)) return found;
+            var categories = doc.Settings.Categories;
+            var lines = categories.get_Item(BuiltInCategory.OST_Lines);
+            var style = categories.NewSubcategory(lines, settings.Name);
+            style.LineColor = new Color(settings.R, settings.G, settings.B);
+            style.SetLineWeight(settings.Weight, Projection);
             style.SetLinePatternId(LinePatternElement.GetSolidPatternId(), Projection);
             return style;
         }
 
-        internal static void Write(ViewPlan view, List<Batch> batches)
+        internal static void Write(ViewPlan view, List<Batch> batches, Category category)
         {
             var doc = view.Document;
-            var style = SolidStyle(doc).GetGraphicsStyle(Projection);
+            var style = category.GetGraphicsStyle(Projection);
             var names = new HashSet<string>(new FilteredElementCollector(doc).OfClass(typeof(GroupType)).Select(g => g.Name),
                 StringComparer.OrdinalIgnoreCase);
             var stamp = DateTime.Now.ToString("MMddHHmm");
